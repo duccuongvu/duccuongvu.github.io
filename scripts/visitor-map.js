@@ -123,7 +123,8 @@ document.addEventListener('DOMContentLoaded', async () => {
       const a2 = numToAlpha2[numId];
       const n  = a2 ? (visits[a2] || 0) : 0;
       if (!n) return isDark() ? '#232323' : '#f0f0f0';
-      return d3.interpolateOranges(0.2 + Math.pow(n / maxVal, 0.45) * 0.8);
+      const t = 0.2 + Math.pow(n / maxVal, 0.45) * 0.8;
+      return d3.interpolateGreys(isDark() ? 1 - t : t);
     }
 
     const world      = await d3.json('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json');
@@ -142,7 +143,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       .attr('stroke', isDark()?'#1a1a1a':'#fff').attr('stroke-width',0.4);
 
     const hoverPath = svg.append('path').attr('class','country-hover')
-      .attr('fill','none').attr('stroke','#c2410c').attr('stroke-width',1.5)
+      .attr('fill','none').attr('stroke', isDark() ? '#ffffff' : '#000000').attr('stroke-width',1.5)
       .attr('pointer-events','none').style('display','none');
 
     paths
@@ -158,6 +159,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       setTimeout(() => {
         paths.attr('fill',d=>color(+d.id)).attr('stroke',isDark()?'#1a1a1a':'#fff');
         svg.select('.graticule').attr('stroke',isDark()?'#2a2a2a':'#e4e4e4');
+        hoverPath.attr('stroke', isDark() ? '#ffffff' : '#000000');
       }, 50);
     });
   }
